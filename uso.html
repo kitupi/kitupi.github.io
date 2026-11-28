@@ -75,6 +75,7 @@
       <li>Completá la descripción, el precio y la cantidad. Debajo de la descripción, la perilla empieza en <strong>modo gratis</strong>. Si tenés créditos, movela a la derecha para elegir <strong>modo pago</strong>.</li>
       <li>Agregá las fotos y, si querés, un medio de contacto. Revisá los datos y tocá <strong>Publicar</strong> con conexión a internet.</li>
     </ol>
+    <p id="cupoGratisGuia" role="status">Consultando el cupo de publicaciones gratuitas…</p>
     <p><strong>Gratis:</strong> una foto y hasta 100 caracteres de descripción. Podés agregar WhatsApp.</p>
     <p><strong>Pago:</strong> usa un crédito, dura 30 días y admite de una a tres fotos y hasta 120 caracteres. Además de WhatsApp, podés agregar un enlace a tu página de Facebook o a una publicación de Marketplace.</p>
   </section>
@@ -106,6 +107,22 @@
   </section>
 </main>
 <script type="module">
+  // pre116: no fijar el cupo promocional en la guía ni conservar un número viejo.
+  async function cargarCupoGratis() {
+    const salida=document.querySelector('#cupoGratisGuia');
+    try {
+      const [{initializeApp,getApps},{getFirestore,doc,getDocFromServer}]=await Promise.all([
+        import('https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js'),
+        import('https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js')
+      ]);
+      const app=getApps()[0] || initializeApp({apiKey:'AIzaSyCmyeFnhf-1nH8BWOh9zWSMq-0M5i2247o',projectId:'abc5-93cb8'});
+      const snap=await getDocFromServer(doc(getFirestore(app),'Control','pub_gratis'));
+      const n=snap.data()?.numero_pubs_gratis;
+      if(!Number.isSafeInteger(n) || n<0)throw new Error('Cupo inválido');
+      salida.textContent='Cupo gratuito actual: hasta '+n+' publicaciones simultáneas. Puede cambiar durante promociones; se verifica al publicar.';
+    }catch{salida.textContent='Consultá el cupo gratuito vigente en la app al publicar.';}
+  }
+  cargarCupoGratis();
   const boton = document.querySelector('#cargar');
   const estado = document.querySelector('#estado');
   async function cargarRubros() {
@@ -143,4 +160,5 @@
 </script>
 </body>
 </html>
+
 

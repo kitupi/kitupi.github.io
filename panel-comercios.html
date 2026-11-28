@@ -14,12 +14,13 @@ th button,.nombre-button{background:transparent!important;color:#2457C5!importan
 
 .tabs button[aria-selected="false"]{color:var(--ay-link,#2457C5)!important;background:transparent!important}
 th[aria-sort="ascending"] button::after{content:" ↑"}th[aria-sort="descending"] button::after{content:" ↓"}
+.tabs{flex-wrap:wrap}#novedades{max-width:1000px;margin:auto}#vistaNovedad{font-family:Roboto,Arial,sans-serif;max-width:420px;margin:1rem auto;background:var(--ay-surface,#fff);border:1px solid #8998AF;border-radius:18px;padding:1.5rem;overflow-wrap:anywhere}#vistaNovedad h3{font-size:1.5rem;margin:0 0 1rem;color:var(--ay-emphasis,#9C2458)}#vistaTexto{white-space:pre-wrap}#vistaImagen{display:block;width:100%;height:220px;object-fit:contain;margin-bottom:1rem}#formNovedad select{font:inherit;width:100%;padding:.6rem}#formNovedad textarea{min-height:180px}
 </style>  <script>
     const temaPagina = new URLSearchParams(location.search).get('theme');
     if (temaPagina === 'dark' || temaPagina === 'light') document.documentElement.dataset.theme = temaPagina;
   </script>
   <link rel="stylesheet" href="/estilo-anunciayapp.css?v=90">
-</head><body>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap"></head><body>
 <header><h1>AnunciaYapp · Comercios</h1><button id="salir" class="muted" hidden>Cerrar sesión</button></header>
 <main><p id="estado" role="status" aria-live="polite"></p>
 <section id="acceso"><h2>Administración privada</h2><p>Ingresá con la cuenta habilitada como operadora de AnunciaYapp.</p><button id="entrar">Ingresar con Google</button></section>
@@ -27,7 +28,7 @@ th[aria-sort="ascending"] button::after{content:" ↑"}th[aria-sort="descending"
 <nav class="tabs" role="tablist" aria-label="Administración de comercios">
 <button id="tabHabilitacion" role="tab" aria-controls="habilitacion" aria-selected="true">Habilitación</button>
 <button id="tabComercios" role="tab" aria-controls="comercios" aria-selected="false" tabindex="-1">Comercios</button>
-</nav>
+<button id="tabNovedades" role="tab" aria-controls="novedades" aria-selected="false" tabindex="-1">Novedades</button></nav>
 <div id="habilitacion" role="tabpanel" aria-labelledby="tabHabilitacion">
 <section><h2>Aprobar un comercio</h2><p>Completá los datos después de revisar todos los requisitos. El comercio se guardará al confirmar la generación del código.</p>
 <form id="crear"><label>CUIT<input name="cuit" required maxlength="20" inputmode="numeric" aria-describedby="ayudaCuit"><small id="ayudaCuit">Ingresá los 11 dígitos tal como figuran en ARCA.</small></label><label>Titular o razón social<input name="titular" required maxlength="150"></label><label>Nombre comercial<input name="nombre" required maxlength="60"></label><label>Localidad (opcional)<input name="localidad" maxlength="250" autocomplete="off" placeholder="Escribí y elegí una localidad"><small>Si se informa, elegí de la lista. El administrador podrá completarla desde la app.</small></label><label>Rubro<input name="rubro" required maxlength="100" autocomplete="off" placeholder="Escribí y elegí un rubro"></label><label>Domicilios de atención (opcionales; puede completarlos el administrador)<textarea name="domicilios" maxlength="1509" placeholder="Hasta 10 domicilios; uno por línea, máximo 150 caracteres cada uno"></textarea></label><button>Generar código de activación</button><p id="estadoCrear" class="notice" role="status" aria-live="polite" hidden></p></form></section>
@@ -52,6 +53,20 @@ th[aria-sort="ascending"] button::after{content:" ↑"}th[aria-sort="descending"
 <th scope="col">Histórico</th><th scope="col">Acción</th>
 </tr></thead><tbody id="filasComercios"></tbody></table></div>
 <p class="tabla-info">Impacto · v: vistas y s: nuevos seguimientos del período mensual desde la activación. El total actual suma los seguidores de los productos; una persona que sigue dos productos cuenta dos veces. Las cifras parciales se identifican con un asterisco.</p>
+</section></div>
+<div id="novedades" role="tabpanel" aria-labelledby="tabNovedades" hidden><section>
+<h2>Novedades de la app</h2><p>Un aviso vigente se muestra en la app con un indicador hasta que el usuario lo abre. Al vencer desaparece automáticamente.</p>
+<div class="grid"><form id="formNovedad">
+<label>Título<input id="tituloNovedad" required maxlength="100"></label>
+<label>Texto<textarea id="textoNovedad" required maxlength="4000"></textarea></label>
+<label>Imagen o GIF de la galería<select id="galeriaNovedad"><option value="">Sin imagen / URL manual</option></select></label>
+<button type="button" id="recargarGaleria" class="muted">Actualizar galería</button>
+<label>URL de imagen (opcional)<input id="urlNovedad" type="url" maxlength="1000" placeholder="https://kitupi.github.io/imagenes/..."></label>
+<label>Caduca el día y hora (Argentina, UTC−3)<input id="caducaNovedad" type="datetime-local" required></label>
+<small>Guardar conserva el estado y no vuelve a avisar. Publicar y avisar genera una versión nueva. La caducidad del aviso no modifica la cuota gratuita: esa cuota se cambia en Firestore.</small>
+<div class="actions"><button type="button" id="guardarNovedad">Guardar cambios</button><button type="button" id="publicarNovedad">Publicar y avisar</button><button type="button" id="retirarNovedad" class="danger">Retirar aviso</button><button type="button" id="recargarNovedad" class="muted">Recargar aviso</button></div>
+<p id="estadoNovedad" role="status" aria-live="polite"></p></form>
+<div><h3>Vista previa</h3><article id="vistaNovedad"><h3 id="vistaTitulo"></h3><img id="vistaImagen" alt="" hidden><p id="vistaTexto"></p></article></div></div>
 </section></div></div>
 <dialog id="fichaComercio"><div class="dialog-header"><h2>Datos del comercio</h2><button id="cerrarFicha" class="small muted">Cerrar</button></div><section id="detalle" hidden><h2 id="nombreDetalle"></h2><p id="resumen"></p><div id="equipo"></div>
 <h3>Código de activación</h3><div id="pendientes"></div>
@@ -66,6 +81,7 @@ th[aria-sort="ascending"] button::after{content:" ↑"}th[aria-sort="descending"
 <div class="acciones-periodo"><button id="deshabilitar" class="danger">Deshabilitar</button><button id="gracia">Gracia</button></div>
 <button id="cerrarAccion" class="small muted">Cerrar</button></dialog>
 <dialog id="codigoSalida"><h2>Código de activación</h2><p class="code" id="codigo"></p><p id="venceCodigo"></p><p>Se muestra una sola vez. Copialo antes de cerrar. Reemplazarlo invalida el anterior. Enviáselo a la persona autorizada para administrar el comercio.</p><div class="actions"><button id="copiarCodigo">Copiar código</button><button id="cerrarCodigo" class="muted">Cerrar</button></div></dialog>
-<script type="module" src="panel-comercios.js?v=114"></script></main></body></html>
+<script type="module" src="panel-comercios.js?v=116"></script></main></body></html>
+
 
 

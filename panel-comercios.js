@@ -1,3 +1,4 @@
+import { prepararNovedades } from "./novedades-panel.mjs?v=116";
 import { limpiar, validar, conservar } from "./texto-campos.mjs?v=114";
 import {
   prepararSelectores,
@@ -53,6 +54,7 @@ let pestana = "habilitacion",
 let solicitudTemporal = null;
 const ahora = () => Date.now() + desfase;
 prepararSelectores();
+const editorNovedades = prepararNovedades({api, ejecutar, ahora});
 
 function mensaje(texto) {
   $("estado").textContent = texto;
@@ -144,6 +146,7 @@ function solapa(nombre, enfocar = false) {
   for (const [id, panel] of [
     ["tabHabilitacion", "habilitacion"],
     ["tabComercios", "comercios"],
+    ["tabNovedades", "novedades"],
   ]) {
     const activo = panel === pestana;
     $(id).setAttribute("aria-selected", String(activo));
@@ -619,6 +622,7 @@ $("entrar").onclick = () =>
 $("salir").onclick = () => ejecutar(() => signOut(auth));
 onAuthStateChanged(auth, async (u) => {
   const version = ++epoch;
+  editorNovedades.reset();
   lista = [];
   actual = null;
   seleccionado = null;
@@ -682,19 +686,16 @@ onAuthStateChanged(auth, async (u) => {
 });
 $("tabHabilitacion").onclick = () => solapa("habilitacion");
 $("tabComercios").onclick = () => solapa("comercios");
+$("tabNovedades").onclick = () => {solapa("novedades");editorNovedades.abrir();};
 document.querySelector(".tabs").addEventListener("keydown", (e) => {
   if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(e.key)) return;
   e.preventDefault();
-  solapa(
-    e.key === "Home"
-      ? "habilitacion"
-      : e.key === "End"
-        ? "comercios"
-        : pestana === "habilitacion"
-          ? "comercios"
-          : "habilitacion",
-    true,
-  );
+  const tabs = ["habilitacion", "comercios", "novedades"];
+  const i = tabs.indexOf(pestana);
+  const siguiente = e.key === "Home" ? tabs[0] : e.key === "End" ? tabs[2] :
+    tabs[(i + (e.key === "ArrowRight" ? 1 : 2)) % 3];
+  solapa(siguiente, true);
+  if (siguiente === "novedades") editorNovedades.abrir();
 });
 document.querySelectorAll("[data-orden]").forEach(
   (b) =>
@@ -847,3 +848,4 @@ for(const formId of ["crear","editar"]){
     form.addEventListener("reset",()=>setTimeout(actualizar));
   }
 }
+
