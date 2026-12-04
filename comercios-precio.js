@@ -9,3 +9,23 @@ onSnapshot(doc(getFirestore(app),"Control","tarifa"),{includeMetadataChanges:tru
  if(snap.metadata.fromCache||!Number.isSafeInteger(monto)||monto<=0||monto>100000000){noDisponible();return;}
  salida.textContent="Plan pago: "+new Intl.NumberFormat("es-AR",{style:"currency",currency:"ARS",maximumFractionDigits:0}).format(monto)+" por mes (pesos argentinos).";
 },noDisponible);
+
+const cupoPrueba = document.getElementById("cupoPrueba");
+const cupoPago = document.getElementById("cupoPago");
+
+if (cupoPrueba && cupoPago) {
+ const mostrarCupo = (elemento, valor) => {
+  elemento.textContent = Number.isSafeInteger(valor) && valor >= 0
+   ? "Hasta " + valor + (valor === 1 ? " producto guardado" : " productos guardados") + " en tu catálogo."
+   : "Cupo temporalmente no disponible.";
+ };
+ const ocultarCupos = () => {
+  mostrarCupo(cupoPrueba);
+  mostrarCupo(cupoPago);
+ };
+ onSnapshot(doc(getFirestore(app), "Control", "cantidad_pub_comercio"), {includeMetadataChanges: true}, snap => {
+  const datos = snap.metadata.fromCache ? undefined : snap.data();
+  mostrarCupo(cupoPrueba, datos?.maxProductosPrueba);
+  mostrarCupo(cupoPago, datos?.maxProductosPago);
+ }, ocultarCupos);
+}
